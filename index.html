@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>למדו את הרובוט</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eef4fb;
+        --panel: #ffffff;
+        --panel-soft: #f6f9fd;
+        --ink: #1d2b3a;
+        --ink-soft: #43566b;
+        --line: #d5e0ec;
+        --accent: #1565c0;
+        --accent-ink: #ffffff;
+        --fur: #2e9e5b;
+        --fur-bg: #e2f4e8;
+        --fur-dark: #1e7040;
+        --spikes: #d64545;
+        --spikes-bg: #fbe7e7;
+        --spikes-dark: #a02c2c;
+        --horns: #7c4dbd;
+        --horns-bg: #efe7fa;
+        --horns-dark: #57348c;
+        --warn-bg: #fff3cd;
+        --warn-ink: #7a5b00;
+        --warn-line: #eec94f;
+        --good-bg: #e2f4e8;
+        --good-ink: #1e7040;
+        --bad-bg: #fbe7e7;
+        --bad-ink: #a02c2c;
+        --shadow: 0 6px 24px rgba(29, 43, 58, 0.10);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101820;
+          --panel: #1b2733;
+          --panel-soft: #16212b;
+          --ink: #eef4fa;
+          --ink-soft: #b7c6d4;
+          --line: #33465a;
+          --accent: #4aa8ff;
+          --accent-ink: #0d1a26;
+          --fur-bg: #173626;
+          --fur-dark: #7ed6a2;
+          --spikes-bg: #3d1d1d;
+          --spikes-dark: #ff9d9d;
+          --horns-bg: #2e2145;
+          --horns-dark: #c9aef2;
+          --warn-bg: #3d3410;
+          --warn-ink: #ffd968;
+          --warn-line: #8a7422;
+          --good-bg: #173626;
+          --good-ink: #7ed6a2;
+          --bad-bg: #3d1d1d;
+          --bad-ink: #ff9d9d;
+          --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Rubik", "Segoe UI", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 20px;
+        line-height: 1.45;
+      }
+      button { font-family: inherit; cursor: pointer; min-height: 44px; }
+      .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 28px 40px; }
+
+      /* ---------- Header ---------- */
+      header.top {
+        display: flex; align-items: center; gap: 22px;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 18px 28px;
+      }
+      header.top .robot { flex: 0 0 auto; }
+      header.top h1 { margin: 0; font-size: 52px; font-weight: 800; line-height: 1.1; }
+      header.top .sub { margin: 4px 0 0; font-size: 26px; font-weight: 500; color: var(--ink-soft); }
+      header.top .explain {
+        margin-inline-start: auto; max-width: 400px; font-size: 21px;
+        background: var(--panel-soft); border: 1px dashed var(--line);
+        border-radius: 14px; padding: 12px 16px; color: var(--ink-soft);
+      }
+      header.top .explain strong { color: var(--ink); }
+
+      /* ---------- Difficulty ---------- */
+      .difficulty { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+      .difficulty .diff-label { font-size: 21px; font-weight: 700; color: var(--ink-soft); }
+      .diff-btn {
+        border-radius: 999px; border: 2px solid var(--line); background: var(--panel);
+        color: var(--ink); font-size: 21px; font-weight: 700; padding: 6px 20px;
+      }
+      .diff-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+      /* ---------- Message banner ---------- */
+      #banner {
+        display: none; margin-top: 18px; border-radius: var(--radius);
+        padding: 16px 24px; font-size: 26px; font-weight: 700; text-align: center;
+      }
+      #banner.show { display: block; }
+      #banner.warn { background: var(--warn-bg); color: var(--warn-ink); border: 2px solid var(--warn-line); }
+      #banner.info { background: var(--panel); color: var(--ink); border: 2px solid var(--accent); }
+
+      /* ---------- Stage ---------- */
+      .stage {
+        margin-top: 18px; background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 22px 28px 26px; text-align: center;
+      }
+      .stage .question { font-size: 32px; font-weight: 800; margin: 0 0 6px; }
+      .stage .monster-box { display: flex; justify-content: center; padding: 6px 0 2px; }
+      .stage .monster-box svg { width: 330px; height: auto; max-width: 80vw; }
+      @keyframes pop { 0% { transform: scale(0.85); opacity: 0.3; } 100% { transform: scale(1); opacity: 1; } }
+      .pop { animation: pop 0.25s ease-out; }
+      @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+
+      .classify-row {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 14px;
+      }
+      .pile-btn {
+        border-radius: var(--radius); border: 3px solid; background: var(--panel);
+        padding: 14px 10px 12px; font-size: 30px; font-weight: 800; color: var(--ink);
+        display: flex; flex-direction: column; align-items: center; gap: 4px;
+        transition: transform 0.08s ease;
+      }
+      .pile-btn:active { transform: scale(0.97); }
+      .pile-btn .count { font-size: 20px; font-weight: 500; color: var(--ink-soft); }
+      .pile-btn.fur { border-color: var(--fur); background: var(--fur-bg); }
+      .pile-btn.spikes { border-color: var(--spikes); background: var(--spikes-bg); }
+      .pile-btn.horns { border-color: var(--horns); background: var(--horns-bg); }
+
+      /* ---------- Action bar ---------- */
+      .actions {
+        display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+        margin-top: 18px;
+      }
+      .actions .total {
+        font-size: 24px; font-weight: 800; background: var(--panel);
+        border: 1px solid var(--line); border-radius: 999px; padding: 10px 22px;
+      }
+      .act-btn {
+        border-radius: 999px; border: 2px solid var(--line); background: var(--panel);
+        color: var(--ink); font-size: 23px; font-weight: 700; padding: 12px 26px;
+      }
+      .act-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .act-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .act-btn.fix-ready { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-ink); }
+
+      /* ---------- Piles ---------- */
+      .piles {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px;
+      }
+      .pile {
+        background: var(--panel); border: 2px solid var(--line); border-top-width: 8px;
+        border-radius: var(--radius); padding: 14px 16px 16px; min-height: 170px;
+      }
+      .pile.fur { border-top-color: var(--fur); }
+      .pile.spikes { border-top-color: var(--spikes); }
+      .pile.horns { border-top-color: var(--horns); }
+      .pile h2 {
+        margin: 0 0 4px; font-size: 27px; font-weight: 800;
+        display: flex; align-items: center; gap: 10px;
+      }
+      .pile .sign { font-size: 19px; color: var(--ink-soft); font-weight: 500; margin: 0 0 10px; }
+      .pile .pile-count { font-size: 19px; font-weight: 700; color: var(--ink-soft); }
+      .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+      .thumb {
+        position: relative; width: 74px; height: 74px; border-radius: 12px;
+        background: var(--panel-soft); border: 1px solid var(--line);
+        display: flex; align-items: center; justify-content: center; padding: 3px;
+      }
+      .thumb svg { width: 66px; height: 66px; }
+      .thumb.wrong { border: 3px solid var(--warn-line); background: var(--warn-bg); padding: 0; }
+      button.thumb { min-height: 74px; }
+      .thumb .warn-badge {
+        position: absolute; top: -10px; inset-inline-start: -8px; font-size: 22px;
+        background: var(--warn-bg); border: 2px solid var(--warn-line); border-radius: 50%;
+        width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      }
+      .pile .empty-note { color: var(--ink-soft); font-size: 19px; }
+
+      /* ---------- Test view ---------- */
+      .test-progress { font-size: 22px; font-weight: 700; color: var(--ink-soft); margin: 0; }
+      .guess-box {
+        display: flex; align-items: center; justify-content: center; gap: 26px;
+        flex-wrap: wrap; margin-top: 10px;
+      }
+      .speech {
+        background: var(--panel-soft); border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 14px 22px; font-size: 27px; font-weight: 700; max-width: 520px;
+      }
+      .speech .guess-name { font-size: 32px; font-weight: 800; }
+      .nearest { text-align: center; }
+      .nearest .cap { font-size: 20px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+      .nearest .thumb { width: 110px; height: 110px; margin: 0 auto; }
+      .nearest .thumb svg { width: 100px; height: 100px; }
+      .nearest .pile-name { font-size: 20px; font-weight: 800; margin-top: 6px; }
+      .reveal-banner {
+        margin: 16px auto 0; max-width: 900px; border-radius: var(--radius);
+        padding: 16px 24px; font-size: 30px; font-weight: 800; display: none;
+      }
+      .reveal-banner.show { display: block; }
+      .reveal-banner.good { background: var(--good-bg); color: var(--good-ink); border: 2px solid var(--fur); }
+      .reveal-banner.bad { background: var(--bad-bg); color: var(--bad-ink); border: 2px solid var(--spikes); }
+      .twin-note {
+        margin: 12px auto 0; max-width: 900px; border-radius: var(--radius);
+        padding: 14px 22px; font-size: 25px; font-weight: 700; display: none;
+        background: var(--warn-bg); color: var(--warn-ink); border: 2px solid var(--warn-line);
+      }
+      .twin-note.show { display: block; }
+      .big-btn {
+        margin-top: 18px; border-radius: 999px; border: none;
+        background: var(--accent); color: var(--accent-ink);
+        font-size: 26px; font-weight: 800; padding: 14px 40px;
+      }
+      .final-score { font-size: 40px; font-weight: 800; margin: 10px 0 4px; }
+
+      /* ---------- History ---------- */
+      .history {
+        margin-top: 18px; background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px 24px; box-shadow: var(--shadow);
+      }
+      .history h2 { margin: 0 0 8px; font-size: 26px; font-weight: 800; }
+      .history ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+      .history li {
+        background: var(--panel-soft); border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 18px; font-size: 21px; font-weight: 700;
+      }
+      .history .none { color: var(--ink-soft); font-size: 20px; }
+
+      @media (max-width: 900px) {
+        body { font-size: 18px; }
+        header.top { flex-direction: column; text-align: center; }
+        .difficulty { justify-content: center; }
+        header.top .explain { margin-inline-start: 0; }
+        header.top h1 { font-size: 40px; }
+        .classify-row, .piles { grid-template-columns: 1fr; }
+        .stage .monster-box svg { width: 260px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="robot" aria-hidden="true">
+          <svg width="110" height="110" viewBox="0 0 120 120">
+            <line x1="60" y1="18" x2="60" y2="34" stroke="#8aa5bd" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="60" cy="13" r="7" fill="#ff9f43"/>
+            <rect x="22" y="34" width="76" height="58" rx="16" fill="#4aa8ff" stroke="#2b6cb0" stroke-width="3"/>
+            <rect x="12" y="52" width="10" height="22" rx="5" fill="#8aa5bd"/>
+            <rect x="98" y="52" width="10" height="22" rx="5" fill="#8aa5bd"/>
+            <circle cx="45" cy="58" r="8" fill="#ffffff"/>
+            <circle cx="75" cy="58" r="8" fill="#ffffff"/>
+            <circle cx="45" cy="59" r="4" fill="#1d2b3a"/>
+            <circle cx="75" cy="59" r="4" fill="#1d2b3a"/>
+            <path d="M46 78 Q60 89 74 78" fill="none" stroke="#1d2b3a" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="33" cy="72" r="5" fill="#ff6b9d" opacity="0.7"/>
+            <circle cx="87" cy="72" r="5" fill="#ff6b9d" opacity="0.7"/>
+          </svg>
+        </div>
+        <div>
+          <h1>לַמְּדוּ אֶת הָרוֹבּוֹט!</h1>
+          <p class="sub">תְּנוּ לוֹ דֻּגְמָאוֹת, וְהוּא יִלְמַד לְזַהוֹת מִפְלָצוֹת</p>
+          <div class="difficulty" role="group" aria-label="רָמַת קֹשִׁי">
+            <span class="diff-label">רָמַת קֹשִׁי:</span>
+            <button class="diff-btn active" data-diff="1">קַל</button>
+            <button class="diff-btn" data-diff="2">בֵּינוֹנִי</button>
+            <button class="diff-btn" data-diff="3">קָשֶׁה</button>
+          </div>
+        </div>
+        <p class="explain"><strong>אֵיךְ הָרוֹבּוֹט לוֹמֵד?</strong><br/>הָרוֹבּוֹט מְחַפֵּשׂ אֶת הַדֻּגְמָה הַדּוֹמָה בְּיוֹתֵר וּמַעְתִּיק אֶת הַשֵּׁם שֶׁלָּהּ</p>
+      </header>
+
+      <div id="banner" role="status"></div>
+
+      <!-- Training / test stage -->
+      <section class="stage" id="stage"></section>
+
+      <!-- Action bar -->
+      <div class="actions">
+        <span class="total" id="totalCount">דֻּגְמָאוֹת: 0</span>
+        <button class="act-btn primary" id="btnTest">בִּדְקוּ אֶת הָרוֹבּוֹט!</button>
+        <button class="act-btn" id="btnConfuse">בַּלְבְּלוּ אֶת הָרוֹבּוֹט!</button>
+        <button class="act-btn" id="btnFix" disabled>תַּקְּנוּ אֶת הַטָּעוּת!</button>
+        <button class="act-btn" id="btnRestart">הַתְחִילוּ מֵחָדָשׁ</button>
+      </div>
+
+      <!-- Piles -->
+      <section class="piles" id="piles"></section>
+
+      <!-- Test history -->
+      <section class="history">
+        <h2>תּוֹצָאוֹת הַבְּדִיקוֹת</h2>
+        <div id="historyBody"><span class="none">עוֹד לֹא בָּדַקְנוּ אֶת הָרוֹבּוֹט</span></div>
+      </section>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= Types & constants ================= */
+      var TYPES = ["fur", "spikes", "horns"];
+      var TYPE_INFO = {
+        fur:    { name: "פַּרְוָתִי", fem: "פַּרְוָתִית", pileOf: "הַפַּרְוָתִים", sign: "הַסִּימָן: הַרְבֵּה פַּרְוָה" },
+        spikes: { name: "קוֹצָנִי",  fem: "קוֹצָנִית",  pileOf: "הַקּוֹצָנִים",  sign: "הַסִּימָן: קוֹצִים" },
+        horns:  { name: "קַרְנִי",   fem: "קַרְנִית",   pileOf: "הַקַּרְנִים",   sign: "הַסִּימָן: קַרְנַיִם" }
+      };
+      var BODY_COLORS = ["#4aa8ff", "#ff9f43", "#ff6b9d"];
+
+      function pileIcon(type, size) {
+        size = size || 44;
+        if (type === "fur") {
+          return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+            '<circle cx="14" cy="28" r="9" fill="#2e9e5b"/><circle cx="24" cy="20" r="11" fill="#2e9e5b"/>' +
+            '<circle cx="34" cy="28" r="9" fill="#2e9e5b"/><circle cx="24" cy="30" r="10" fill="#2e9e5b"/></svg>';
+        }
+        if (type === "spikes") {
+          return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+            '<path d="M8 38 L14 14 L20 38 Z" fill="#d64545"/><path d="M19 38 L25 8 L31 38 Z" fill="#d64545"/>' +
+            '<path d="M29 38 L35 16 L41 38 Z" fill="#d64545"/></svg>';
+        }
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 48 48" aria-hidden="true">' +
+          '<path d="M12 40 Q4 22 12 6 Q20 20 17 40 Z" fill="#7c4dbd"/>' +
+          '<path d="M36 40 Q44 22 36 6 Q28 20 31 40 Z" fill="#7c4dbd"/></svg>';
+      }
+
+      /* ================= Monster generation ================= */
+      function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+      /* Balanced type dealing: a shuffled round of all three types, reshuffled
+         each round, so every type appears within the first few monsters. */
+      var typeDeck = [];
+      function dealType() {
+        if (typeDeck.length === 0) {
+          typeDeck = TYPES.slice();
+          for (var i = typeDeck.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = typeDeck[i]; typeDeck[i] = typeDeck[j]; typeDeck[j] = tmp;
+          }
+        }
+        return typeDeck.pop();
+      }
+      function genTrainingMonster() { return genMonster(dealType()); }
+
+      /* Difficulty (1=קל, 2=בינוני, 3=קשה) affects ONLY how monsters are
+         generated and drawn — never the classifier or the twin mechanism.
+         The main trait is always level 2 and every secondary trait stays
+         at level 1 at most, so a monster's true type never changes. */
+      var currentDifficulty = 1;
+
+      function genMonster(forceType) {
+        var type = forceType || pick(TYPES);
+        var f = { fur: 0, spikes: 0, horns: 0 };
+        /* The main trait is always level 2 (big and obvious); secondary
+           traits stay at level 1 when they appear. */
+        f[type] = 2;
+        /* Higher difficulty: secondary traits appear more often, and the
+           visual-only variation (body tint and proportions) grows, so
+           monsters of the same type look less alike. tint and squash are
+           drawing-only — the classifier never sees them. */
+        var secChance = currentDifficulty === 3 ? 0.9 : currentDifficulty === 2 ? 0.65 : 0.4;
+        TYPES.forEach(function (t) {
+          if (t !== type) f[t] = Math.random() < secChance ? 1 : 0;
+        });
+        var tint = 0, squash = 1;
+        if (currentDifficulty === 2) {
+          tint = Math.round((Math.random() * 2 - 1) * 16);
+          squash = 0.94 + Math.random() * 0.12;
+        } else if (currentDifficulty === 3) {
+          tint = Math.round((Math.random() * 2 - 1) * 30);
+          squash = 0.88 + Math.random() * 0.24;
+        }
+        return {
+          type: type,
+          fur: f.fur, spikes: f.spikes, horns: f.horns,
+          eyes: 1 + Math.floor(Math.random() * 3),
+          legs: Math.random() < 0.5 ? 0 : 2,
+          size: Math.random() < 0.5 ? 0 : 1,
+          teeth: Math.random() < 0.5 ? 0 : 1,
+          color: pick(BODY_COLORS),
+          diff: currentDifficulty,
+          tint: tint,
+          squash: squash,
+          seed: Math.floor(Math.random() * 100000)
+        };
+      }
+
+      /* Twin of a monster: same color + same main features, one secondary feature changed */
+      function genTwin(src) {
+        var twin = {
+          type: src.type, fur: src.fur, spikes: src.spikes, horns: src.horns,
+          eyes: src.eyes, legs: src.legs, size: src.size, teeth: src.teeth,
+          color: src.color,
+          diff: src.diff || 1, tint: src.tint || 0, squash: src.squash || 1,
+          seed: Math.floor(Math.random() * 100000)
+        };
+        var options = [];
+        [1, 2, 3].forEach(function (e) { if (e !== src.eyes) options.push(["eyes", e]); });
+        options.push(["legs", src.legs === 2 ? 0 : 2]);
+        options.push(["size", src.size === 1 ? 0 : 1]);
+        options.push(["teeth", src.teeth === 1 ? 0 : 1]);
+        var change = pick(options);
+        twin[change[0]] = change[1];
+        return twin;
+      }
+
+      /* ================= Classifier: 1-NN, exact spec formula ================= */
+      function distance(a, b) {
+        var colorDiff = a.color !== b.color ? 1 : 0;
+        return Math.sqrt(
+          3 * Math.pow(a.fur - b.fur, 2) +
+          3 * Math.pow(a.spikes - b.spikes, 2) +
+          3 * Math.pow(a.horns - b.horns, 2) +
+          1 * Math.pow(a.eyes - b.eyes, 2) +
+          1 * Math.pow(a.legs - b.legs, 2) +
+          1 * Math.pow(a.size - b.size, 2) +
+          1 * Math.pow(a.teeth - b.teeth, 2) +
+          15 * colorDiff
+        );
+      }
+
+      function classify(monster, examples) {
+        var best = null, bestDist = Infinity;
+        examples.forEach(function (ex) {
+          var d = distance(monster, ex.monster);
+          if (d < bestDist) { bestDist = d; best = ex; }
+        });
+        return best; // example object; its .pile is the guessed type
+      }
+
+      /* ================= Monster SVG drawing ================= */
+      function shade(hex, amt) {
+        var n = parseInt(hex.slice(1), 16);
+        var r = Math.max(0, Math.min(255, (n >> 16) + amt));
+        var g = Math.max(0, Math.min(255, ((n >> 8) & 0xff) + amt));
+        var b = Math.max(0, Math.min(255, (n & 0xff) + amt));
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+      function rng(seed) {
+        var s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+      }
+
+      function monsterSVG(m) {
+        var rand = rng(m.seed + 7);
+        /* Drawing difficulty is per-monster (stamped at generation time), so
+           monsters already in the piles keep their look when the level changes. */
+        var diff = m.diff || 1;
+        var tint = m.tint || 0;
+        var squash = m.squash || 1;
+        var cx = 110, cy = 118;
+        var rx = Math.round(60 * squash), ry = Math.round(50 * (1 + (1 - squash) * 0.5));
+        var dark = shade(m.color, -45 + tint), darker = shade(m.color, -80 + tint), light = shade(m.color, 35 + tint);
+        var s = "";
+        s += '<svg viewBox="0 0 220 215" role="img" aria-label="מִפְלֶצֶת">';
+        var scale = m.size === 1 ? 1.04 : 0.84;
+        s += '<g transform="translate(' + cx + ' ' + cy + ') scale(' + scale + ') translate(' + (-cx) + ' ' + (-cy) + ')">';
+
+        /* legs */
+        if (m.legs === 2) {
+          s += '<rect x="76" y="158" width="18" height="26" rx="8" fill="' + dark + '"/>';
+          s += '<rect x="126" y="158" width="18" height="26" rx="8" fill="' + dark + '"/>';
+          s += '<ellipse cx="83" cy="186" rx="15" ry="6" fill="' + darker + '"/>';
+          s += '<ellipse cx="137" cy="186" rx="15" ry="6" fill="' + darker + '"/>';
+        }
+
+        /* fur halo (behind body): level 2 = big and bold, level 1 = faint rim */
+        if (m.fur >= 1) {
+          var bumps, amp;
+          if (m.fur === 2) { bumps = 30; amp = diff === 3 ? 18 : diff === 2 ? 20 : 21; }
+          else { bumps = diff === 3 ? 22 : diff === 2 ? 16 : 10; amp = diff === 3 ? 11 : diff === 2 ? 7 : 3.5; }
+          var pts = [];
+          for (var i = 0; i < bumps; i++) {
+            var a = (i / bumps) * Math.PI * 2;
+            var wob = (i % 2 === 0 ? amp : amp * 0.25) + rand() * 4;
+            pts.push([cx + Math.cos(a) * (rx + wob), cy + Math.sin(a) * (ry + wob)]);
+          }
+          var d = "M" + pts.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" L") + " Z";
+          s += '<path d="' + d + '" fill="' + dark + '" stroke="' + darker + '" stroke-width="2" stroke-linejoin="round"/>';
+        }
+
+        /* horns (behind body top): level 2 = tall and bold, level 1 = tiny nubs */
+        if (m.horns >= 1) {
+          var hl = m.horns === 2 ? (diff === 3 ? 1.5 : diff === 2 ? 1.6 : 1.7)
+                                 : (diff === 3 ? 0.75 : diff === 2 ? 0.55 : 0.38);
+          s += '<path d="M' + (cx - 42) + ' ' + (cy - 34) + ' Q' + (cx - 66) + ' ' + (cy - 58 * hl) + ' ' + (cx - 40) + ' ' + (cy - 74 * hl) +
+               ' Q' + (cx - 30) + ' ' + (cy - 52 * hl) + ' ' + (cx - 26) + ' ' + (cy - 30) + ' Z" fill="#ffd166" stroke="#d99a26" stroke-width="2.5"/>';
+          s += '<path d="M' + (cx + 42) + ' ' + (cy - 34) + ' Q' + (cx + 66) + ' ' + (cy - 58 * hl) + ' ' + (cx + 40) + ' ' + (cy - 74 * hl) +
+               ' Q' + (cx + 30) + ' ' + (cy - 52 * hl) + ' ' + (cx + 26) + ' ' + (cy - 30) + ' Z" fill="#ffd166" stroke="#d99a26" stroke-width="2.5"/>';
+        }
+
+        /* body */
+        s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + shade(m.color, tint) + '" stroke="' + dark + '" stroke-width="2.5"/>';
+        /* belly */
+        s += '<ellipse cx="' + cx + '" cy="' + (cy + 22) + '" rx="30" ry="20" fill="' + light + '" opacity="0.55"/>';
+        /* spots for variety */
+        var nSpots = 2 + Math.floor(rand() * 3);
+        for (var j = 0; j < nSpots; j++) {
+          var sx = cx - 42 + rand() * 84, sy = cy - 30 + rand() * 55;
+          if (Math.pow((sx - cx) / rx, 2) + Math.pow((sy - cy) / ry, 2) < 0.8) {
+            s += '<circle cx="' + sx.toFixed(1) + '" cy="' + sy.toFixed(1) + '" r="' + (3 + rand() * 4).toFixed(1) + '" fill="' + dark + '" opacity="0.35"/>';
+          }
+        }
+
+        /* fur tufts on top */
+        if (m.fur >= 1) {
+          var tufts = m.fur === 2 ? 8 : (diff === 3 ? 6 : diff === 2 ? 4 : 2);
+          for (var k = 0; k < tufts; k++) {
+            var tx = cx - 34 + (68 / Math.max(1, tufts - 1)) * k + (rand() * 6 - 3);
+            var th = m.fur === 2 ? 20 + rand() * 10 : 5 + rand() * 4 + (diff - 1) * 4;
+            s += '<path d="M' + tx.toFixed(1) + ' ' + (cy - ry + 6) + ' q4 -' + th.toFixed(0) + ' 9 -2" fill="none" stroke="' + darker + '" stroke-width="4" stroke-linecap="round"/>';
+          }
+        }
+
+        /* spikes along the top/back: level 2 = many tall spikes, level 1 = two tiny nubs */
+        if (m.spikes >= 1) {
+          var nSpk = m.spikes === 2 ? 7 : (diff === 3 ? 4 : diff === 2 ? 3 : 2);
+          var spkLen = m.spikes === 2 ? (diff === 3 ? 30 : diff === 2 ? 32 : 34)
+                                       : (diff === 3 ? 18 : diff === 2 ? 13 : 8);
+          var spkHalf = m.spikes === 2 ? 12 : (diff === 3 ? 9 : diff === 2 ? 7 : 5);
+          for (var q = 0; q < nSpk; q++) {
+            var ang = Math.PI * (1.12 + 0.76 * (q / (nSpk - 1)));
+            var bx = cx + Math.cos(ang) * (rx - 4), by = cy + Math.sin(ang) * (ry - 4);
+            var tipx = cx + Math.cos(ang) * (rx + spkLen), tipy = cy + Math.sin(ang) * (ry + spkLen);
+            var px = Math.cos(ang + Math.PI / 2) * spkHalf, py = Math.sin(ang + Math.PI / 2) * spkHalf;
+            s += '<path d="M' + (bx - px).toFixed(1) + ' ' + (by - py).toFixed(1) + ' L' + tipx.toFixed(1) + ' ' + tipy.toFixed(1) + ' L' + (bx + px).toFixed(1) + ' ' + (by + py).toFixed(1) + ' Z" fill="#7d8ea3" stroke="#55677c" stroke-width="2" stroke-linejoin="round"/>';
+          }
+        }
+
+        /* arms */
+        s += '<path d="M' + (cx - rx + 4) + ' ' + (cy + 8) + ' q-16 8 -12 24" fill="none" stroke="' + dark + '" stroke-width="9" stroke-linecap="round"/>';
+        s += '<path d="M' + (cx + rx - 4) + ' ' + (cy + 8) + ' q16 8 12 24" fill="none" stroke="' + dark + '" stroke-width="9" stroke-linecap="round"/>';
+
+        /* eyes */
+        var eyePos = [];
+        if (m.eyes === 1) eyePos = [[cx, cy - 16]];
+        else if (m.eyes === 2) eyePos = [[cx - 22, cy - 14], [cx + 22, cy - 14]];
+        else eyePos = [[cx - 32, cy - 10], [cx, cy - 20], [cx + 32, cy - 10]];
+        eyePos.forEach(function (p, idx) {
+          var r = m.eyes === 1 ? 15 : 12.5;
+          var look = (rand() - 0.5) * 5;
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="#ffffff" stroke="' + dark + '" stroke-width="2"/>';
+          s += '<circle cx="' + (p[0] + look).toFixed(1) + '" cy="' + (p[1] + 2) + '" r="' + (r * 0.48) + '" fill="#1d2b3a"/>';
+          s += '<circle cx="' + (p[0] + look + 2).toFixed(1) + '" cy="' + p[1] + '" r="' + (r * 0.18) + '" fill="#ffffff"/>';
+        });
+
+        /* mouth + teeth */
+        var my = cy + 18;
+        s += '<path d="M' + (cx - 20) + ' ' + my + ' Q' + cx + ' ' + (my + 16) + ' ' + (cx + 20) + ' ' + my + '" fill="none" stroke="#1d2b3a" stroke-width="3.5" stroke-linecap="round"/>';
+        if (m.teeth === 1) {
+          s += '<rect x="' + (cx - 13) + '" y="' + (my + 4) + '" width="10" height="11" rx="2" fill="#ffffff" stroke="#c8d2dd" stroke-width="1.5"/>';
+          s += '<rect x="' + (cx + 3) + '" y="' + (my + 4) + '" width="10" height="11" rx="2" fill="#ffffff" stroke="#c8d2dd" stroke-width="1.5"/>';
+        }
+        /* cheeks */
+        s += '<circle cx="' + (cx - 40) + '" cy="' + (cy + 8) + '" r="6" fill="#ff8fab" opacity="0.55"/>';
+        s += '<circle cx="' + (cx + 40) + '" cy="' + (cy + 8) + '" r="6" fill="#ff8fab" opacity="0.55"/>';
+
+        s += "</g></svg>";
+        return s;
+      }
+
+      /* ================= State ================= */
+      var state = {
+        examples: [],        // {id, monster, pile, wrong}
+        nextId: 1,
+        current: genTrainingMonster(),
+        mode: "train",       // train | test
+        test: null,          // {queue:[{monster,isTwin}], idx, score, phase:'guess'|'reveal'|'done', results:[]}
+        history: []          // scores out of 5
+      };
+
+      var stageEl = document.getElementById("stage");
+      var pilesEl = document.getElementById("piles");
+      var bannerEl = document.getElementById("banner");
+      var totalEl = document.getElementById("totalCount");
+      var btnTest = document.getElementById("btnTest");
+      var btnConfuse = document.getElementById("btnConfuse");
+      var btnFix = document.getElementById("btnFix");
+      var btnRestart = document.getElementById("btnRestart");
+      var historyEl = document.getElementById("historyBody");
+
+      function showBanner(text, kind) {
+        if (!text) { bannerEl.className = ""; bannerEl.textContent = ""; return; }
+        bannerEl.textContent = text;
+        bannerEl.className = "show " + (kind || "info");
+      }
+      function pileCount(type) {
+        return state.examples.filter(function (e) { return e.pile === type; }).length;
+      }
+      function wrongExamples() {
+        return state.examples.filter(function (e) { return e.wrong; });
+      }
+
+      /* ================= Rendering ================= */
+      function renderAll() {
+        renderStage();
+        renderPiles();
+        renderBar();
+        renderHistory();
+        renderDifficulty();
+      }
+
+      function renderBar() {
+        totalEl.textContent = "דֻּגְמָאוֹת: " + state.examples.length;
+        var hasWrong = wrongExamples().length > 0;
+        btnFix.disabled = !hasWrong;
+        btnFix.classList.toggle("fix-ready", hasWrong);
+        var inTest = state.mode === "test" && !(state.test && state.test.phase === "done");
+        btnTest.disabled = inTest;
+        btnConfuse.disabled = inTest;
+      }
+
+      function renderStage() {
+        if (state.mode === "test") { renderTestStage(); return; }
+        var html = '<p class="question">אֵיזוֹ מִפְלֶצֶת זֹאת? שִׂימוּ אוֹתָהּ בָּעֲרֵמָה הַנְּכוֹנָה!</p>';
+        html += '<div class="monster-box pop">' + monsterSVG(state.current) + "</div>";
+        html += '<div class="classify-row">';
+        TYPES.forEach(function (t) {
+          html += '<button class="pile-btn ' + t + '" data-pile="' + t + '">' +
+            pileIcon(t, 46) +
+            "<span>" + TYPE_INFO[t].name + "</span>" +
+            '<span class="count">דֻּגְמָאוֹת: ' + pileCount(t) + "</span></button>";
+        });
+        html += "</div>";
+        stageEl.innerHTML = html;
+        stageEl.querySelectorAll(".pile-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () { classifyCurrent(btn.getAttribute("data-pile")); });
+        });
+      }
+
+      function renderPiles() {
+        var html = "";
+        TYPES.forEach(function (t) {
+          var exs = state.examples.filter(function (e) { return e.pile === t; });
+          html += '<div class="pile ' + t + '"><h2>' + pileIcon(t, 34) + TYPE_INFO[t].name +
+            ' <span class="pile-count">דֻּגְמָאוֹת: ' + exs.length + '</span></h2>' +
+            '<p class="sign">' + TYPE_INFO[t].sign + '</p><div class="thumbs">';
+          if (exs.length === 0) html += '<span class="empty-note">אֵין עוֹד דֻּגְמָאוֹת</span>';
+          exs.forEach(function (e) {
+            if (e.wrong) {
+              html += '<button class="thumb wrong" data-fix="' + e.id + '" title="לְתִקּוּן הַטָּעוּת">' +
+                monsterSVG(e.monster) + '<span class="warn-badge">⚠</span></button>';
+            } else {
+              html += '<div class="thumb">' + monsterSVG(e.monster) + "</div>";
+            }
+          });
+          html += "</div></div>";
+        });
+        pilesEl.innerHTML = html;
+        pilesEl.querySelectorAll("[data-fix]").forEach(function (el) {
+          el.addEventListener("click", function () { fixExample(parseInt(el.getAttribute("data-fix"), 10)); });
+        });
+      }
+
+      function renderHistory() {
+        if (state.history.length === 0) {
+          historyEl.innerHTML = '<span class="none">עוֹד לֹא בָּדַקְנוּ אֶת הָרוֹבּוֹט</span>';
+          return;
+        }
+        var html = "<ul>";
+        state.history.forEach(function (sc, i) {
+          html += "<li>בְּדִיקָה " + (i + 1) + ": " + sc + "/5</li>";
+        });
+        html += "</ul>";
+        historyEl.innerHTML = html;
+      }
+
+      /* ================= Training actions ================= */
+      function classifyCurrent(pile) {
+        state.examples.push({ id: state.nextId++, monster: state.current, pile: pile, wrong: false });
+        state.current = genTrainingMonster();
+        showBanner("");
+        renderAll();
+      }
+
+      btnConfuse.addEventListener("click", function () {
+        /* Also works from the test summary screen: leave the finished test
+           and confuse the monster waiting in the training view. */
+        if (state.mode === "test") {
+          if (!(state.test && state.test.phase === "done")) return;
+          state.mode = "train";
+          state.test = null;
+        }
+        var trueType = state.current.type;
+        var others = TYPES.filter(function (t) { return t !== trueType; });
+        var wrongPile = pick(others);
+        state.examples.push({ id: state.nextId++, monster: state.current, pile: wrongPile, wrong: true });
+        showBanner("שַׂמְנוּ מִפְלֶצֶת " + TYPE_INFO[trueType].fem + " בַּעֲרֵמַת " + TYPE_INFO[wrongPile].pileOf + "!", "warn");
+        state.current = genTrainingMonster();
+        renderAll();
+      });
+
+      function fixExample(id) {
+        var ex = state.examples.find(function (e) { return e.id === id; });
+        if (!ex || !ex.wrong) return;
+        ex.pile = ex.monster.type;
+        ex.wrong = false;
+        showBanner("תִּקַּנּוּ! הַמִּפְלֶצֶת עָבְרָה לַעֲרֵמָה הַנְּכוֹנָה: " + TYPE_INFO[ex.pile].name, "info");
+        renderAll();
+      }
+
+      btnFix.addEventListener("click", function () {
+        wrongExamples().slice().forEach(function (ex) {
+          ex.pile = ex.monster.type;
+          ex.wrong = false;
+        });
+        showBanner("תִּקַּנּוּ! כָּל הַדֻּגְמָאוֹת הַשְּׁגוּיוֹת עָבְרוּ לָעֲרֵמוֹת הַנְּכוֹנוֹת", "info");
+        renderAll();
+      });
+
+      /* ================= Difficulty control ================= */
+      var diffBtns = document.querySelectorAll(".diff-btn");
+      function renderDifficulty() {
+        diffBtns.forEach(function (b) {
+          b.classList.toggle("active", parseInt(b.getAttribute("data-diff"), 10) === currentDifficulty);
+        });
+      }
+      diffBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var d = parseInt(b.getAttribute("data-diff"), 10);
+          if (d === currentDifficulty) return;
+          currentDifficulty = d;
+          /* Only monsters dealt from now on change; the learned piles stay
+             exactly as they are. In the training view, deal a fresh monster
+             at the new difficulty so the change is visible right away. */
+          if (state.mode === "train") state.current = genTrainingMonster();
+          renderAll();
+        });
+      });
+
+      btnRestart.addEventListener("click", function () {
+        state.examples = [];
+        state.history = [];
+        state.test = null;
+        state.mode = "train";
+        typeDeck = [];
+        state.current = genTrainingMonster();
+        showBanner("");
+        renderAll();
+      });
+
+      /* ================= Test flow ================= */
+      btnTest.addEventListener("click", function () {
+        if (TYPES.some(function (t) { return pileCount(t) === 0; })) {
+          showBanner("צְרִיכִים לְפָחוֹת דֻּגְמָה אַחַת בְּכָל עֲרֵמָה כְּדֵי לִבְדֹּק אֶת הָרוֹבּוֹט", "warn");
+          return;
+        }
+        showBanner("");
+        var queue = [];
+        /* Twin of a wrong example must appear in the next test */
+        var wrongs = wrongExamples();
+        var twinItem = null;
+        if (wrongs.length > 0) {
+          twinItem = { monster: genTwin(wrongs[0].monster), isTwin: true };
+        }
+        for (var i = 0; i < 5; i++) queue.push({ monster: genMonster(), isTwin: false });
+        if (twinItem) {
+          var pos = Math.floor(Math.random() * 5);
+          queue[pos] = twinItem;
+        }
+        state.test = { queue: queue, idx: 0, score: 0, phase: "guess", currentGuess: null };
+        state.mode = "test";
+        prepareGuess();
+        renderAll();
+      });
+
+      function prepareGuess() {
+        var t = state.test;
+        var item = t.queue[t.idx];
+        t.currentGuess = classify(item.monster, state.examples);
+      }
+
+      function renderTestStage() {
+        var t = state.test;
+        if (t.phase === "done") {
+          stageEl.innerHTML =
+            '<p class="question">הַבְּדִיקָה נִגְמְרָה!</p>' +
+            '<p class="final-score">נִחֵשׁ נָכוֹן ' + t.score + " מִתּוֹךְ 5</p>" +
+            '<button class="big-btn" id="btnBackToTrain">חֲזָרָה לְלִמּוּד</button>';
+          document.getElementById("btnBackToTrain").addEventListener("click", function () {
+            state.mode = "train";
+            state.test = null;
+            state.current = genTrainingMonster();
+            renderAll();
+          });
+          return;
+        }
+        var item = t.queue[t.idx];
+        var guess = t.currentGuess;
+        var html = '<p class="test-progress">מִפְלֶצֶת ' + (t.idx + 1) + " מִתּוֹךְ 5</p>";
+        html += '<div class="monster-box pop">' + monsterSVG(item.monster) + "</div>";
+        html += '<div class="guess-box">';
+        html += '<div class="speech">הָרוֹבּוֹט מְנַחֵשׁ: <span class="guess-name">' + TYPE_INFO[guess.pile].name + "!</span></div>";
+        html += '<div class="nearest"><div class="cap">הֲכִי דּוֹמָה לַדֻּגְמָה הַזֹּאת</div>' +
+          '<div class="thumb">' + monsterSVG(guess.monster) + '</div>' +
+          '<div class="pile-name">' + TYPE_INFO[guess.pile].name + "</div></div>";
+        html += "</div>";
+
+        if (t.phase === "guess") {
+          html += '<button class="big-btn" id="btnReveal">גַּלּוּ: נָכוֹן אוֹ טָעוּת?</button>';
+        } else {
+          var correct = guess.pile === item.monster.type;
+          if (correct) {
+            html += '<div class="reveal-banner good show">נָכוֹן! ✓</div>';
+          } else {
+            html += '<div class="reveal-banner bad show">טָעָה! ✗ — זֹאת מִפְלֶצֶת ' + TYPE_INFO[item.monster.type].fem + "</div>";
+          }
+          if (item.isTwin && !correct) {
+            html += '<div class="twin-note show">הַמִּפְלֶצֶת הַזֹּאת דּוֹמָה מְאוֹד לַדֻּגְמָה הַשְּׁגוּיָה — לָכֵן הָרוֹבּוֹט טָעָה!</div>';
+          }
+          var last = t.idx === t.queue.length - 1;
+          html += '<button class="big-btn" id="btnNext">' + (last ? "סִיּוּם הַבְּדִיקָה" : "הַמִּפְלֶצֶת הַבָּאָה") + "</button>";
+        }
+        stageEl.innerHTML = html;
+
+        var btnReveal = document.getElementById("btnReveal");
+        if (btnReveal) btnReveal.addEventListener("click", function () {
+          if (t.currentGuess.pile === item.monster.type) t.score++;
+          t.phase = "reveal";
+          renderAll();
+        });
+        var btnNext = document.getElementById("btnNext");
+        if (btnNext) btnNext.addEventListener("click", function () {
+          if (t.idx === t.queue.length - 1) {
+            t.phase = "done";
+            state.history.push(t.score);
+          } else {
+            t.idx++;
+            t.phase = "guess";
+            prepareGuess();
+          }
+          renderAll();
+        });
+      }
+
+      renderAll();
+    </script>
+  </body>
+</html>
